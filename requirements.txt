@@ -1,0 +1,14 @@
+# Pinned <2: mcp 2.x removed mcp.server.fastmcp, which mcp_server.py imports
+mcp[cli]>=1.2.0,<2
+uvicorn
+pyyaml>=6.0
+
+# Java AST parsing (required - indexer extraction depends on this, no regex fallback).
+# Pinned to a known-good pair. tree-sitter-language-pack downloads the Java grammar
+# (~20 MB, once) into its cache on first use, so the first index run needs internet.
+tree-sitter==0.26.0
+tree-sitter-language-pack==1.13.1
+
+# Semantic search (optional - graceful fallback if not installed)
+sentence-transformers>=2.2.0
+numpy>=1.24.0
