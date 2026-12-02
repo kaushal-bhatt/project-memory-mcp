@@ -1,0 +1,14 @@
+{
+  "name": "project-memory-mcp",
+  "owner": {
+    "name": "project-memory-mcp"
+  },
+  "plugins": [
+    {
+      "name": "project-memory",
+      "source": "./",
+      "description": "Project memory MCP server for Gradle/Spring Boot monorepos."
+    }
+  ],
+  "description": "Marketplace for the project-memory MCP plugin."
+}

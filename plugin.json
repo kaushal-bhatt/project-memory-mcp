@@ -1,0 +1,6 @@
+{
+  "name": "project-memory",
+  "version": "1.0.0",
+  "description": "Project memory MCP server: indexes a Gradle/Spring Boot monorepo (services, libs, endpoints, entities, Kafka, Feign, config) and exposes it to AI tools through 11 MCP tools.",
+  "keywords": ["mcp", "project-memory", "spring-boot", "gradle", "code-index"]
+}

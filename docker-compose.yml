@@ -1,0 +1,62 @@
+# Optional: run the server over SSE (e.g. for Cursor) plus an auto-reindexer.
+# For Claude Code / Claude Desktop use the stdio setup from the README instead.
+#
+# Usage (from this docker/ folder):
+#   PROJECT_ROOT=/absolute/path/to/your/project docker compose up -d mcp-server
+#
+# The index is stored in <PROJECT_ROOT>/.project-memory/data (bind mount), so the
+# container and a local stdio server share the same data.
+
+x-project-env: &project-env
+  PROJECT_ROOT: /project
+  MEMORY_DATA_DIR: /data
+
+x-project-volumes: &project-volumes
+  - ${PROJECT_ROOT:?set PROJECT_ROOT to the absolute path of the project to index}:/project:ro
+  - ${PROJECT_ROOT}/.project-memory/data:/data
+
+services:
+  # Run once manually to generate/update the index
+  memory-indexer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: project-memory-indexer
+    volumes: *project-volumes
+    environment: *project-env
+    command: ["python", "/app/scripts/manifest_indexer.py"]
+
+  # SSE transport: for Cursor and other SSE-capable clients
+  mcp-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: project-memory-mcp
+    volumes: *project-volumes
+    environment:
+      <<: *project-env
+      MCP_TRANSPORT: sse
+      MCP_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/sse')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      - reindexer
+
+  # Re-indexes when git changes are detected (checks every 30 min)
+  reindexer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: project-memory-reindexer
+    volumes: *project-volumes
+    environment:
+      <<: *project-env
+      REINDEX_INTERVAL: "1800"
+    command: ["bash", "/app/scripts/reindexer.sh"]
+    restart: unless-stopped
