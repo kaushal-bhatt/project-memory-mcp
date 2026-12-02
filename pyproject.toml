@@ -1,0 +1,16 @@
+[project]
+name = "project-memory-mcp"
+version = "1.0.0"
+description = "Project Memory MCP server: index and query Gradle/Spring Boot monorepos from AI tools"
+requires-python = ">=3.10"
+dependencies = [
+    # Pinned <2: mcp 2.x removed mcp.server.fastmcp, which mcp_server.py imports
+    "mcp[cli]>=1.2.0,<2",
+    "uvicorn",
+    "tree-sitter==0.26.0",
+    "tree-sitter-language-pack==1.13.1",
+]
+
+[tool.uv]
+# Don't build as a package - just manage dependencies
+no-build-isolation = true
